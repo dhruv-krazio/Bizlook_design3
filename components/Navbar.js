@@ -1,37 +1,38 @@
 import Link from 'next/link'
-import { useRouter } from 'next/router'
-import design from '../config/designConfig'
+import { motion } from 'framer-motion'
+import MenuIcon from './icons/MenuIcon'
+import { useAuth } from '../lib/useAuth'
 
 export default function Navbar(){
-  const router = useRouter()
-  const items = [
-    { href: '/', label: 'Home' },
-    { href: '/search', label: 'Search' },
-    { href: '/pricing', label: 'Pricing' },
-    { href: '/dashboard', label: 'Dashboard' }
-  ]
+  const { user, logout } = useAuth()
 
   return (
-    <nav className="bg-white border-b">
-      <div className="container mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="font-bold text-lg" style={{color: design.colors.primary}}>BizLookup</Link>
-            <div className="hidden md:flex items-center space-x-2">
-              {items.map(i=> (
-                <Link key={i.href} href={i.href} className={`px-3 py-2 rounded-md ${router.pathname === i.href ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'}`}>
-                  {i.label}
-                </Link>
-              ))}
-            </div>
-          </div>
+    <motion.header className="bg-white border-b" initial={{ y: -20, opacity: 0 }} animate={{ y:0, opacity:1 }}>
+      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-3 font-bold text-lg text-primary">
+          <div className="w-10 h-10 rounded-base bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white">BL</div>
+          BizLookup
+        </Link>
 
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm px-3 py-2">Sign in</Link>
-            <Link href="/register" className="bg-primary text-white px-3 py-2 rounded-md">Get started</Link>
-          </div>
+        <nav className="hidden md:flex items-center gap-6 text-sm">
+          <Link href="/pricing" className="hover:underline">Pricing</Link>
+          <Link href="/search" className="hover:underline">Search</Link>
+          <Link href="/contact" className="hover:underline">Contact</Link>
+          {!user && <Link href="/login" className="px-3 py-1.5 rounded-base bg-primary text-white">Sign in</Link>}
+          {user && (
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard" className="text-sm">{user.name}</Link>
+              <button onClick={logout} className="px-3 py-1 rounded-base border">Sign out</button>
+            </div>
+          )}
+        </nav>
+
+        <div className="md:hidden">
+          <button aria-label="Open menu" className="p-2">
+            <MenuIcon />
+          </button>
         </div>
       </div>
-    </nav>
+    </motion.header>
   )
 }

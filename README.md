@@ -1,36 +1,26 @@
-# Biz Lookup - Frontend (Next.js + Tailwind + Framer Motion)
+# BizLookup - Design3 (Next.js + Tailwind + Framer Motion)
 
-This scaffold provides a modular frontend for a Biz-Lookup style platform.
+Simple scaffolded frontend for a Biz-Lookup-like platform. Uses Next.js (JS), Tailwind CSS, and Framer Motion. All pages are placeholder content and responsive.
 
-Key features:
-- Next.js (JavaScript)
-- Tailwind CSS
-- Framer Motion for animations
-- designConfig.js for theme customization
-- Reusable component library
-- Mock data in `data/`
+Getting started
 
-Quick start
+1. Install dependencies
 
 ```bash
 npm install
+```
+
+2. Run development server
+
+```bash
 npm run dev
 ```
 
-To switch themes, edit `config/designConfig.js`.
+Notes
+- Theme variables are declared in `styles/globals.css` using CSS variables (e.g. `--color-primary`, `--radius-base`). Change them to update the palette and border radii.
+- Tailwind configuration is in `tailwind.config.js`.
+- Framer Motion is used for animations across components.
 
-Development notes
-
-- Dev server: `npm run dev -- --port 3003` (or omit port to use default)
-- Build: `npm run build` then `npm run start` to serve the production build
-- Theme: `config/designConfig.js` controls colors, fonts, radii, shadows and motion presets. Replace or create new files like `config/designConfig.dark.js` and swap the require in `tailwind.config.js` and components to test different themes.
-
-Next steps / Suggestions
-
-- Add unit tests for core components (Jest/Testing Library)
-- Wire an API for real company data and replace `data/mockCompanies.js`
-- Add auth (NextAuth) and persist user dashboard data
-
-License
-
-MIT
+Customization
+- Update colors in `styles/globals.css`.
+- Add more realistic data and wire APIs in the `pages` and `components`.

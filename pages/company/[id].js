@@ -1,72 +1,70 @@
-import Head from 'next/head'
 import { useRouter } from 'next/router'
-import companies from '../../data/mockCompanies'
-import Tabs from '../../components/Tabs'
-import Accordion from '../../components/Accordion'
-import Button from '../../components/Button'
+import { useEffect, useState } from 'react'
 
 export default function CompanyDetail(){
   const router = useRouter()
   const { id } = router.query
-  const company = companies.find(c=>c.id===id) || companies[0]
+  const [company, setCompany] = useState(null)
 
-  const tabs = [
-    { id: 'overview', title: 'Overview', content: (
-      <div>
-        <p className="text-sm text-gray-600">{company.description}</p>
-        <div className="mt-3 grid md:grid-cols-2 gap-4">
-          <div className="bg-white p-4 rounded">Reg number: 123456</div>
-          <div className="bg-white p-4 rounded">Incorporated: 2001-05-16</div>
-        </div>
-      </div>
-    )},
-    { id: 'officers', title: 'Officers', content: (
-      <div>
-        <ul className="list-disc pl-5">
-          <li>John Doe — CEO</li>
-          <li>Jane Smith — CFO</li>
-        </ul>
-      </div>
-    )},
-    { id: 'filings', title: 'Filings', content: (
-      <Accordion items={[{id:'f1', title:'Accounts 2023', content:<div>PDF (mock)</div>},{id:'f2', title:'Annual Return', content:<div>PDF (mock)</div>}]} />
-    )},
-    { id: 'related', title: 'Related', content: (<div>Related companies list (mock)</div>) }
-  ]
+  useEffect(()=>{
+    if(!id) return
+    fetch(`/api/company/${id}`).then(r=>r.json()).then(setCompany)
+  },[id])
+
+  if(!company) return <div className="soft-muted">Loading company…</div>
 
   return (
-    <>
-      <Head>
-        <title>{company.name} — BizLookup</title>
-        <meta name="description" content={company.description} />
-      </Head>
-      <div className="bg-white p-6 rounded">
-        <nav className="text-sm text-gray-500 mb-4">Home / Search / {company.name}</nav>
-        <div className="flex gap-6">
-          <img src={company.image} className="w-40 h-40 object-cover rounded" />
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">{company.name} <span className="ml-2 inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">Active</span></h1>
-            <p className="mt-2 text-gray-600">{company.industry} • {company.country}</p>
+    <div>
+      <nav className="text-sm soft-muted mb-4">Home / Search / <span className="text-gray-700">{company.name}</span></nav>
 
-            <div className="mt-4">
-              <Tabs tabs={tabs} />
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">{company.name}</h1>
+          <div className="text-sm soft-muted">{company.country} • Reg: {company.reg}</div>
+        </div>
+        <div>
+          <div className={`px-3 py-1 rounded-base ${company.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{company.status || 'Active'}</div>
+        </div>
+      </header>
+
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="md:col-span-2">
+          <div className="card p-4">
+            <h3 className="font-semibold">Summary</h3>
+            <div className="mt-2 text-sm soft-muted">
+              <div>Incorporation: {company.date}</div>
+              <div>Address: {company.address}</div>
             </div>
           </div>
 
-          <aside className="w-64">
-            <div className="bg-white p-4 rounded mb-4">
-              <h4 className="font-semibold">Download Official Extract</h4>
-              <p className="text-sm text-gray-600 mt-2">Certified document from registry.</p>
-              <div className="mt-4">
-                <div className="text-xl font-bold">$9.99</div>
-                <Button className="mt-3">Buy document</Button>
-              </div>
+          <div className="mt-4">
+            <div className="card p-4">
+              <h4 className="font-semibold">Overview</h4>
+              <p className="mt-2 soft-muted text-sm">Placeholder overview content about the company, business activities, and filings.</p>
             </div>
 
-            <div className="bg-white p-4 rounded text-sm text-gray-600">Source: Official Registry (mock)</div>
-          </aside>
-        </div>
+            <div className="mt-4 card p-4">
+              <h4 className="font-semibold">Officers & Directors</h4>
+              <ul className="mt-2">
+                {company.officers?.map((o,i)=> <li key={i} className="text-sm soft-muted">{o.name} — {o.role}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <div className="card p-4">
+            <h4 className="font-semibold">Download official extract</h4>
+            <div className="mt-3 text-sm soft-muted">Certified document from registry</div>
+            <div className="mt-4 flex items-center gap-2">
+              <div className="text-2xl font-bold">$14</div>
+              <button onClick={()=>router.push('/checkout')} className="px-3 py-2 bg-primary text-white rounded-base">Buy now</button>
+            </div>
+          </div>
+
+          <div className="mt-4 card p-4 text-sm soft-muted">Source: Public registry • Legal: Use data subject to registry terms.</div>
+        </aside>
       </div>
-    </>
+    </div>
   )
 }
